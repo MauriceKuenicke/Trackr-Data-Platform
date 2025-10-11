@@ -1,0 +1,21 @@
+name: 'trackr_dbt'
+version: '1.0.0'
+config-version: 2
+
+profile: 'trackr_profile'
+
+model-paths: ['models/']
+seed-paths: ['seeds/']
+macro-paths: ['macros/']
+docs-paths: ['docs']
+
+quoting:
+  schema: true
+
+models:
+  trackr_dbt:
+    +materialized: view
+    010_clean:
+      +schema: 010_clean
+    030_access:
+      +schema: 030_access

@@ -1,0 +1,59 @@
+version: 2
+sources:
+  - name: trackr_source
+    description: "Raw source tables loaded into the 000_source schema from upstream ingestion jobs."
+    schema: "000_source"
+    tags: ['source']
+    tables:
+      - name: polygon__daily_candles
+        description: "Raw daily OHLCV candles from Polygon.io."
+        tags: ['daily candles', 'polygon']
+        columns:
+          - name: TICKER
+            description: "Ticker symbol in uppercase."
+          - name: DATE_ID
+            description: "Trading date in YYYYMMDD integer format."
+          - name: OPEN
+            description: "Open price."
+          - name: HIGH
+            description: "High price."
+          - name: LOW
+            description: "Low price."
+          - name: CLOSE
+            description: "Close price."
+          - name: VOLUME
+            description: "Trade volume (number of shares/contracts)."
+          - name: VOLUME-WEIGHTED AVG PRICE
+            description: "VWAP as provided by the source feed."
+          - name: TRANSACTIONS
+            description: "Number of transactions in the session."
+          - name: DWH_RECORD_HASH
+            description: "Deterministic hash used for deduplication in staging."
+          - name: DWH_LOAD_TS
+            description: "Ingestion timestamp from the data warehouse loader."
+      - name: polygon__tickers
+        description: "Raw ticker reference data from Polygon.io."
+        tags: ['tickers', 'polygon']
+        columns:
+          - name: TICKER
+            description: "Ticker symbol."
+          - name: NAME
+            description: "Company/security display name."
+          - name: DATE_ID
+            description: "Record date in YYYYMMDD integer format."
+          - name: TYPE
+            description: "Security type (e.g., CS, ETF)."
+          - name: PRIMARY_EXCHANGE
+            description: "Primary listing exchange for the security."
+          - name: LOCALE
+            description: "Market locale (e.g., US)."
+          - name: CIK
+            description: "SEC Central Index Key identifier."
+          - name: CURRENCY
+            description: "Trading currency code."
+          - name: ACTIVE
+            description: "Whether the ticker is currently active (true/false)."
+          - name: DWH_RECORD_HASH
+            description: "Deterministic hash used for deduplication in staging."
+          - name: DWH_LOAD_TS
+            description: "Ingestion timestamp from the data warehouse loader."

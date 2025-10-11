@@ -1,0 +1,117 @@
+version: 2
+models:
+  - name: polygon__daily_candles
+    description: "Clean incremental staging of daily OHLCV candles with typed columns and deduplication via dwh_record_hash."
+    tags: ['clean', 'daily candles', 'polygon']
+    columns:
+      - name: ticker
+        description: "Ticker symbol in uppercase."
+      - name: date_id
+        description: "Trading date in YYYYMMDD integer format."
+      - name: open
+        description: "Open price."
+      - name: high
+        description: "High price."
+      - name: low
+        description: "Low price."
+      - name: close
+        description: "Close price."
+      - name: volume
+        description: "Trade volume (number of shares/contracts)."
+      - name: vwap
+        description: "Volume-weighted average price."
+      - name: transactions
+        description: "Number of transactions in the session."
+      - name: dwh_record_hash
+        description: "Deterministic hash used for deduplication in staging."
+      - name: dwh_load_ts
+        description: "Ingestion timestamp from the data warehouse loader."
+
+  - name: polygon__daily_candles_hist
+    description: "Historical view with validity window (valid_from, valid_to) for daily candles."
+    tags: ['clean', 'daily candles', 'history', 'polygon']
+    columns:
+      - name: ticker
+        description: "Ticker symbol in uppercase."
+      - name: date_id
+        description: "Trading date in YYYYMMDD integer format."
+      - name: open
+        description: "Open price."
+      - name: high
+        description: "High price."
+      - name: low
+        description: "Low price."
+      - name: close
+        description: "Close price."
+      - name: volume
+        description: "Trade volume (number of shares/contracts)."
+      - name: vwap
+        description: "Volume-weighted average price."
+      - name: transactions
+        description: "Number of transactions in the session."
+      - name: dwh_record_hash
+        description: "Deterministic hash used for deduplication in staging."
+      - name: dwh_load_ts
+        description: "Ingestion timestamp from the data warehouse loader."
+      - name: valid_from
+        description: "Record start validity (inclusive)."
+      - name: valid_to
+        description: "Record end validity (exclusive). NULL indicates the current record."
+
+  - name: polygon__tickers
+    description: "Clean incremental staging of ticker reference data."
+    tags: ['clean', 'tickers', 'polygon']
+    columns:
+      - name: ticker
+        description: "Ticker symbol."
+      - name: name
+        description: "Company/security display name."
+      - name: date_id
+        description: "Record date in YYYYMMDD integer format."
+      - name: type
+        description: "Security type (e.g., CS, ETF)."
+      - name: primary_exchange
+        description: "Primary listing exchange (as passed through from the source)."
+      - name: locale
+        description: "Market locale (e.g., US)."
+      - name: cik
+        description: "SEC Central Index Key identifier."
+      - name: currency
+        description: "Trading currency code."
+      - name: active
+        description: "Whether the ticker is currently active (true/false)."
+      - name: dwh_record_hash
+        description: "Deterministic hash used for deduplication in staging."
+      - name: dwh_load_ts
+        description: "Ingestion timestamp from the data warehouse loader."
+
+  - name: polygon__tickers_hist
+    description: "Historical view with validity window (valid_from, valid_to) for ticker reference data."
+    tags: ['clean', 'tickers', 'history', 'polygon']
+    columns:
+      - name: ticker
+        description: "Ticker symbol."
+      - name: name
+        description: "Company/security display name."
+      - name: date_id
+        description: "Record date in YYYYMMDD integer format."
+      - name: type
+        description: "Security type (e.g., CS, ETF)."
+      - name: primary_eychange
+        description: "Primary listing exchange (as passed through from the source)."
+      - name: locale
+        description: "Market locale (e.g., US)."
+      - name: cik
+        description: "SEC Central Index Key identifier."
+      - name: currency
+        description: "Trading currency code."
+      - name: active
+        description: "Whether the ticker is currently active (true/false)."
+      - name: dwh_record_hash
+        description: "Deterministic hash used for deduplication in staging."
+      - name: dwh_load_ts
+        description: "Ingestion timestamp from the data warehouse loader."
+      - name: valid_from
+        description: "Record start validity (inclusive)."
+      - name: valid_to
+        description: "Record end validity (exclusive). NULL indicates the current record."

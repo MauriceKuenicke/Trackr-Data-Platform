@@ -1,0 +1,150 @@
+version: 2
+models:
+  - name: dim_date
+    description: "Calendar date dimension with common attributes for filtering and joining across facts."
+    tags: ['access', 'dimensions', 'date']
+    columns:
+      - name: date
+        description: "Calendar date."
+      - name: date_id
+        description: "Surrogate integer key in YYYYMMDD format."
+      - name: weekday
+        description: "Day of week as ISO number (1=Mon..7=Sun)."
+      - name: is_weekend
+        description: "True if Saturday/Sunday."
+      - name: day
+        description: "Day of month (1-31)."
+      - name: month
+        description: "Month of year (1-12)."
+      - name: year
+        description: "Calendar year."
+      - name: quarter
+        description: "Quarter of year (1-4)."
+      - name: weekday_name
+        description: "Weekday name (localized)."
+      - name: month_name
+        description: "Month name (localized)."
+      - name: day_of_year
+        description: "Day within year (1-366)."
+      - name: iso_week_of_year
+        description: "ISO week number."
+      - name: iso_year
+        description: "ISO week-based year."
+      - name: week_start_date
+        description: "Start of ISO week (Monday)."
+      - name: week_end_date
+        description: "End of ISO week (Sunday)."
+      - name: month_start_date
+        description: "First day of month."
+      - name: month_end_date
+        description: "Last day of month."
+      - name: quarter_start_date
+        description: "First day of quarter."
+      - name: quarter_end_date
+        description: "Last day of quarter."
+      - name: year_start_date
+        description: "First day of year."
+      - name: year_end_date
+        description: "Last day of year."
+      - name: is_month_start
+        description: "True if date is the first day of the month."
+      - name: is_month_end
+        description: "True if date is the last day of the month."
+      - name: is_quarter_start
+        description: "True if date is the first day of the quarter."
+      - name: is_quarter_end
+        description: "True if date is the last day of the quarter."
+      - name: is_year_start
+        description: "True if date is the first day of the year."
+      - name: is_year_end
+        description: "True if date is the last day of the year."
+
+  - name: dim_tickers
+    description: "Current attributes for each ticker taken from historical stream (valid_to IS NULL)."
+    tags: ['access', 'dimensions', 'tickers']
+    columns:
+      - name: ticker
+        description: "Ticker symbol."
+      - name: name
+        description: "Company/security display name."
+      - name: type
+        description: "Security type (e.g., CS, ETF)."
+      - name: primary_eychange
+        description: "Primary listing exchange (as passed through from the source)."
+      - name: locale
+        description: "Market locale (e.g., US)."
+      - name: cik
+        description: "SEC Central Index Key identifier."
+      - name: currency
+        description: "Trading currency code."
+      - name: active
+        description: "Whether the ticker is currently active (true/false)."
+
+  - name: fact_daily_candles
+    description: "Latest daily OHLCV per ticker-date from historical stream (valid_to IS NULL)."
+    tags: ['access', 'facts', 'daily candles']
+    columns:
+      - name: ticker
+        description: "Ticker symbol."
+      - name: date_id
+        description: "Trading date in YYYYMMDD integer format."
+      - name: open
+        description: "Open price."
+      - name: high
+        description: "High price."
+      - name: low
+        description: "Low price."
+      - name: close
+        description: "Close price."
+      - name: volume
+        description: "Trade volume (number of shares/contracts)."
+      - name: vwap
+        description: "Volume-weighted average price."
+      - name: transactions
+        description: "Number of transactions in the session."
+
+  - name: fact_daily_candles_sma
+    description: "Simple moving averages over close prices per ticker at standard windows. NULLs until window size reached."
+    tags: ['access', 'indicators', 'sma']
+    columns:
+      - name: ticker
+        description: "Ticker symbol."
+      - name: date_id
+        description: "Trading date in YYYYMMDD integer format."
+      - name: close
+        description: "Close price used as input to SMA calculations."
+      - name: sma_10d
+        description: "10-day simple moving average of close."
+      - name: sma_26d
+        description: "26-day simple moving average of close."
+      - name: sma_50d
+        description: "50-day simple moving average of close."
+      - name: sma_100d
+        description: "100-day simple moving average of close."
+      - name: sma_150d
+        description: "150-day simple moving average of close."
+      - name: sma_250d
+        description: "250-day simple moving average of close."
+
+  - name: fact_daily_candles_ema
+    description: "Exponential moving averages over close prices per ticker at standard windows. NULLs until window size reached."
+    tags: ['access', 'indicators', 'ema']
+    columns:
+      - name: ticker
+        description: "Ticker symbol."
+      - name: date_id
+        description: "Trading date in YYYYMMDD integer format."
+      - name: close
+        description: "Close price used as input to EMA calculations."
+      - name: ema_10d
+        description: "10-day exponential moving average of close."
+      - name: ema_26d
+        description: "26-day exponential moving average of close."
+      - name: ema_50d
+        description: "50-day exponential moving average of close."
+      - name: ema_100d
+        description: "100-day exponential moving average of close."
+      - name: ema_150d
+        description: "150-day exponential moving average of close."
+      - name: ema_250d
+        description: "250-day exponential moving average of close."
