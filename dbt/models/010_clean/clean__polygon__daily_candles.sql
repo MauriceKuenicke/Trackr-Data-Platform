@@ -3,11 +3,13 @@
         materialized='incremental',
         incremental_strategy='delete+insert',
         on_schema_change='fail',
+        engine='ReplacingMergeTree()',
+        order_by='(ticker, date_id, dwh_record_hash)',
         tags=['clean','polygon','candles']
     )
 }}
 
--- Model: polygon__daily_candles
+-- Model: clean__polygon__daily_candles
 -- Purpose: Clean incremental staging of raw daily OHLCV candles with typed columns and deduplication via dwh_record_hash.
 -- Notes: No business logic beyond type casting and deduplication based on dwh_record_hash.
 
@@ -25,7 +27,7 @@ WITH src AS (
         "TRANSACTIONS"::BIGINT                         AS transactions,
         "DWH_RECORD_HASH"::TEXT                        AS dwh_record_hash,
         "DWH_LOAD_TS"::TIMESTAMP                       AS dwh_load_ts
-    FROM {{ source('trackr_source', 'polygon__daily_candles') }}
+    FROM {{ source('trackr', 'src__polygon__daily_candles') }}
 ),
 
 -- Step 2: Identify rows to be upserted

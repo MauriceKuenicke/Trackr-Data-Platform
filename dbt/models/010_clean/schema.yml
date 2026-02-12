@@ -1,6 +1,6 @@
 version: 2
 models:
-  - name: polygon__daily_candles
+  - name: clean__polygon__daily_candles
     description: "Clean incremental staging of daily OHLCV candles with typed columns and deduplication via dwh_record_hash."
     tags: ['clean', 'daily candles', 'polygon']
     columns:
@@ -27,7 +27,7 @@ models:
       - name: dwh_load_ts
         description: "Ingestion timestamp from the data warehouse loader."
 
-  - name: polygon__daily_candles_hist
+  - name: clean__polygon__daily_candles_hist
     description: "Historical view with validity window (valid_from, valid_to) for daily candles."
     tags: ['clean', 'daily candles', 'history', 'polygon']
     columns:
@@ -58,7 +58,7 @@ models:
       - name: valid_to
         description: "Record end validity (exclusive). NULL indicates the current record."
 
-  - name: polygon__tickers
+  - name: clean__polygon__tickers
     description: "Clean incremental staging of ticker reference data."
     tags: ['clean', 'tickers', 'polygon']
     columns:
@@ -85,7 +85,7 @@ models:
       - name: dwh_load_ts
         description: "Ingestion timestamp from the data warehouse loader."
 
-  - name: polygon__tickers_hist
+  - name: clean__polygon__tickers_hist
     description: "Historical view with validity window (valid_from, valid_to) for ticker reference data."
     tags: ['clean', 'tickers', 'history', 'polygon']
     columns:

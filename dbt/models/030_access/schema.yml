@@ -1,6 +1,6 @@
 version: 2
 models:
-  - name: dim_date
+  - name: access__dim_date
     description: "Calendar date dimension with common attributes for filtering and joining across facts."
     tags: ['access', 'dimensions', 'date']
     columns:
@@ -59,7 +59,7 @@ models:
       - name: is_year_end
         description: "True if date is the last day of the year."
 
-  - name: dim_tickers
+  - name: access__dim_tickers
     description: "Current attributes for each ticker taken from historical stream (valid_to IS NULL)."
     tags: ['access', 'dimensions', 'tickers']
     columns:
@@ -80,7 +80,7 @@ models:
       - name: active
         description: "Whether the ticker is currently active (true/false)."
 
-  - name: fact_daily_candles
+  - name: access__fact_daily_candles
     description: "Latest daily OHLCV per ticker-date from historical stream (valid_to IS NULL)."
     tags: ['access', 'facts', 'daily candles']
     columns:
@@ -103,7 +103,7 @@ models:
       - name: transactions
         description: "Number of transactions in the session."
 
-  - name: fact_daily_candles_sma
+  - name: access__fact_daily_candles_sma
     description: "Simple moving averages over close prices per ticker at standard windows. NULLs until window size reached."
     tags: ['access', 'indicators', 'sma']
     columns:
@@ -126,7 +126,7 @@ models:
       - name: sma_250d
         description: "250-day simple moving average of close."
 
-  - name: fact_daily_candles_ema
+  - name: access__fact_daily_candles_ema
     description: "Exponential moving averages over close prices per ticker at standard windows. NULLs until window size reached."
     tags: ['access', 'indicators', 'ema']
     columns:

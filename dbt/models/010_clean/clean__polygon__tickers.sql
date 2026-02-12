@@ -3,11 +3,13 @@
         materialized='incremental',
         incremental_strategy='delete+insert',
         on_schema_change='fail',
+        engine='ReplacingMergeTree()',
+        order_by='(ticker, date_id, dwh_record_hash)',
         tags=['clean','polygon','tickers']
     )
 }}
 
--- Model: polygon__tickers
+-- Model: clean__polygon__tickers
 -- Purpose: Clean incremental staging of Polygon ticker reference data with typed columns and deduplication via dwh_record_hash.
 -- Notes: Does not transform business meaning; preserves source semantics and known field names.
 
@@ -25,7 +27,7 @@ WITH src AS (
         "ACTIVE"::BOOLEAN  AS active,
         "DWH_RECORD_HASH"::TEXT                        AS dwh_record_hash,
         "DWH_LOAD_TS"::TIMESTAMP                       AS dwh_load_ts
-    FROM {{ source('trackr_source', 'polygon__tickers') }}
+    FROM {{ source('trackr', 'src__polygon__tickers') }}
 ),
 
 -- Step 2: Identify rows to be upserted

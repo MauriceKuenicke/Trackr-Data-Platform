@@ -13,7 +13,7 @@ services:
     env_file:
       - .env
     environment:
-      APP__DB__SQL_ALCHEMY_CONN: "postgresql+psycopg2://$APP_DB_USER:$APP_DB_PASSWORD@application-db:5432/$APP_DB_NAME"
+      APP__DB__SQL_ALCHEMY_CONN: "clickhouse://$APP_DB_USER:$APP_DB_PASSWORD@application-db:8123/$APP_DB_NAME?compression=true"
       APP__API__POLYGON_KEY: ${POLYGON_API_KEY}
       APP_DB_USER: ${APP_DB_USER}
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: "postgresql+psycopg2://airflow_user:airflow_password@airflow-db:5432/airflow"
@@ -68,29 +68,55 @@ services:
       - trackr-network
 
   #############################################
-  #              TARGET POSTGRES DB           #
+  #            TARGET CLICKHOUSE DB           #
   #############################################
   application-db:
-    image: postgres:16-alpine
+    image: clickhouse/clickhouse-server:25.12-alpine
     container_name: trackr-db
     env_file:
       - .env
     environment:
-      POSTGRES_USER: ${APP_DB_USER}
-      POSTGRES_PASSWORD: ${APP_DB_PASSWORD}
-      POSTGRES_DB: ${APP_DB_NAME}
-      POSTGRES_HOST_AUTH_METHOD: "password"
-      PGDATA: "/var/lib/postgresql/data/pgdata"
+      CLICKHOUSE_USER: ${APP_DB_USER}
+      CLICKHOUSE_PASSWORD: ${APP_DB_PASSWORD}
+      CLICKHOUSE_DB: ${APP_DB_NAME}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
     ports:
-      - "5432:5432"
+      - "8123:8123"  # HTTP interface
+      - "9000:9000"  # Native client
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - db_data:/var/lib/clickhouse
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U \"$APP_DB_USER\" -d \"$APP_DB_NAME\"" ]
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8123/ping"]
       interval: 5s
       timeout: 5s
       retries: 10
       start_period: 30s
+    restart: unless-stopped
+    networks:
+      - trackr-network
+
+  #############################################
+  #                GRAFANA                    #
+  #############################################
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: trackr-grafana
+    env_file:
+      - .env
+    environment:
+      - GF_SECURITY_ADMIN_USER=${APP_GRAFANA_USER}
+      - GF_SECURITY_ADMIN_PASSWORD=${APP_GRAFANA_PASSWORD}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SERVER_ROOT_URL=http://localhost:3000
+      - GF_INSTALL_PLUGINS=grafana-clickhouse-datasource
+      - CLICKHOUSE_USER=${APP_DB_USER}
+      - CLICKHOUSE_PASSWORD=${APP_DB_PASSWORD}
+      - CLICKHOUSE_DB=${APP_DB_NAME}
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
     restart: unless-stopped
     networks:
       - trackr-network
@@ -100,6 +126,7 @@ volumes:
   db_data:
   airflow_db_data:
   airflow_logs:
+  grafana_data:
 
 networks:
   trackr-network:

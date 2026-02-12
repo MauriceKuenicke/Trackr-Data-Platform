@@ -1,0 +1,10 @@
+apiVersion: 1
+
+providers:
+  - name: Trackr
+    type: file
+    allowUiUpdates: true    # lets you edit in UI, then re-export
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards/json
+      foldersFromFilesStructure: false

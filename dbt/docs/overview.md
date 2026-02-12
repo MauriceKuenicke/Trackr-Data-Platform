@@ -2,35 +2,36 @@
 # Trackr - Trading Mini-Data-Platform
 
 This project provides a minimal Docker Compose setup that combines Apache Airflow and dbt to
-orchestrate dbt workflows targeting a Postgres database to gather and analyze trading data.
+orchestrate dbt workflows targeting a ClickHouse database to gather and analyze trading data.
 
 
 ## Architecture overview
 Trackr is a local analytics stack composed of:
 - Apache Airflow orchestrating dbt and data loading tasks
-- Postgres (application-db) as the analytics warehouse and dbt target
-- dbt (Postgres adapter) for modeling, tests, and docs
+- ClickHouse (application-db) as the analytics warehouse and dbt target
+- dbt (ClickHouse adapter) for modeling, tests, and docs
 
 General data flow:
-1. Raw source tables are ingested into schema `000_source`.
-2. Clean models (`010_clean`) historize and type-cast source data.
-3. Access-layer models (`030_access`) expose dimensions, facts, and indicators (SMA/EMA).
-4. Docs are generated locally.
+1. Raw source tables are ingested into schema `000_source` from Polygon.io API.
+2. Clean models (`010_clean`) historize, type-cast, and deduplicate source data using ReplacingMergeTree.
+3. History models (`*_hist`) track revisions per ticker+date_id with bi-temporal validity windows.
+4. Access-layer models (`030_access`) expose dimensions, facts, and technical indicators (SMA/EMA).
+5. Docs are generated locally.
 
 ### Architecture diagram
 ```mermaid
 flowchart LR
     P[Polygon.io] -->|Raw market data| A[Apache Airflow]
-    A -->|Load raw tables (000_source)| PG[(Postgres)]
+    A -->|Load raw tables| CH[(ClickHouse)]
     A -->|Trigger dbt runs| DBT[dbt]
-    DBT -->|Build models (010_clean, 030_access)| PG
+    DBT -->|Build models| CH
 ```
 
 ## Environment variables
 These are read by Docker Compose:
-- APP_DB_USER: database user for the application Postgres (dbt target)
-- APP_DB_PASSWORD: password for the application Postgres
-- APP_DB_NAME: database name for the application Postgres
+- APP_DB_USER: database user for the application ClickHouse (dbt target)
+- APP_DB_PASSWORD: password for the application ClickHouse
+- APP_DB_NAME: database name for the application ClickHouse
 - POLYGON_API_KEY: Polygon API key for the `polygon` source
 
 ## Dev Setup
@@ -63,7 +64,7 @@ The initial admin credentials for Airflow are:
 
 Access the services:
 - Airflow Web UI: http://localhost:8080
-- Application Postgres (dbt target): localhost:5432 (inside network: `application-db:5432`)
+- Application ClickHouse (dbt target): localhost:8123 (HTTP), localhost:9000 (native) (inside network: `application-db:8123`)
 
 How to run dbt locally:
 Start an interactive shell in the airflow container:

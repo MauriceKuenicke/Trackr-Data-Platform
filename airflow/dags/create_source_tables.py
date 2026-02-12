@@ -18,9 +18,8 @@ default_args = {
     "retry_delay": timedelta(minutes=5),
 }
 
-schema_name = "000_source"
-polygon_daily_candles_table_name = "polygon__daily_candles"
-polygon_tickers_table_name = "polygon__tickers"
+polygon_daily_candles_table_name = "src__polygon__daily_candles"
+polygon_tickers_table_name = "src__polygon__tickers"
 
 connection_string = os.getenv("APP__DB__SQL_ALCHEMY_CONN")
 if not connection_string:
@@ -43,39 +42,16 @@ with DAG(
     def start() -> None:
         return
 
-    @task(task_id="Init_Source_Schema",
-          retries=0,
-          doc="Create the Source Schema if it doesn't exist.")
-    def create_db_source_schema() -> None:
-        print("Starting task: Init_Source_Schema")
-        engine = create_engine(connection_string)
-        with engine.begin() as connection:
-            print(f"Searching for schema: {schema_name}")
-            res = connection.execute(
-                f"""select * from information_schema.schemata s
-                   where s.schema_name = '{schema_name}'"""
-            ).fetchall()
-
-            if len(res) == 0:
-                print("No source schema found. Creating one.")
-                connection.execute(
-                    f'''create schema "{schema_name}"'''
-                )
-            if len(res) > 0:
-                print("Source schema already exists. Skipping creation.")
-
-        print("Finished task: Init_Source_Schema")
-
     @task(task_id="Polygon__Daily_Candles_Create",
           retries=0,
           doc="Create the Polygon Daily Candles table if it doesn't exist.")
     def create_polygon_daily_candles_tbl() -> None:
         engine = create_engine(connection_string)
-        print(f"Creating table if not exist: {schema_name}.{polygon_daily_candles_table_name}")
+        print(f"Creating table if not exist: {polygon_daily_candles_table_name}")
         with engine.begin() as connection:
             connection.execute(
                 f'''
-                CREATE TABLE IF NOT EXISTS "{schema_name}"."{polygon_daily_candles_table_name}" (
+                CREATE TABLE IF NOT EXISTS "{polygon_daily_candles_table_name}" (
                     "TICKER" VARCHAR,
                     "DATE_ID" INTEGER,
                     "HIGH" FLOAT,
@@ -98,11 +74,11 @@ with DAG(
     def create_polygon_tickers_tbl() -> None:
         print("Starting task: Polygon_Tickers")
         engine = create_engine(connection_string)
-        print(f"Creating table if not exist: {schema_name}.{polygon_tickers_table_name}")
+        print(f"Creating table if not exist: {polygon_tickers_table_name}")
         with engine.begin() as connection:
             connection.execute(
                 f'''
-                CREATE TABLE IF NOT EXISTS "{schema_name}"."{polygon_tickers_table_name}" (
+                CREATE TABLE IF NOT EXISTS "{polygon_tickers_table_name}" (
                     "TICKER" VARCHAR,
                     "DATE_ID" INTEGER,
                     "NAME" VARCHAR,
@@ -121,7 +97,7 @@ with DAG(
 
 
     @task(task_id="Polygon__Daily_Candles_Load",
-          retries=0,
+          retries=3,
           doc="Load task.")
     def load_polygon_daily_candles_tbl(load_date: str) -> None:
         print("Starting task: Polygon__Daily_Candles_Load")
@@ -129,6 +105,9 @@ with DAG(
 
         polygon = PolygonAdapter()
         df = polygon.get_grouped_dailies(int(load_date))
+        if df.empty:
+            print("Data not found for the specified date.")
+            return
         df["DWH_RECORD_HASH"] = df.apply(lambda r: calculate_md5_hash(r), axis=1)
         df["DWH_LOAD_TS"] = current_utc_timestamp()
         print(f"Received data from Polygon: Rows - {df.shape[0]}")
@@ -136,19 +115,20 @@ with DAG(
 
         engine = create_engine(connection_string)
         metadata = MetaData()
-        metadata.reflect(bind=engine, schema=schema_name)
-        candles_table = Table(polygon_daily_candles_table_name, metadata, schema=schema_name, autoload_with=engine)
+        metadata.reflect(bind=engine)
+        candles_table = Table(polygon_daily_candles_table_name, metadata, autoload_with=engine)
         data_to_insert = df.to_dict(orient="records")
         with engine.begin() as connection:
-            print(f"Truncating table: {schema_name}.{polygon_daily_candles_table_name}")
-            connection.execute(f'TRUNCATE TABLE "{schema_name}"."{polygon_daily_candles_table_name}"')
-            print(f"Inserting data into table: {schema_name}.{polygon_daily_candles_table_name}")
+            print(f"Truncating table: {polygon_daily_candles_table_name}")
+            connection.execute(f'TRUNCATE TABLE "{polygon_daily_candles_table_name}"')
+            print(f"Inserting data into table: {polygon_daily_candles_table_name}")
             connection.execute(candles_table.insert(), data_to_insert)
 
         print("Finished task: Polygon__Daily_Candles_Load")
         return
 
     @task(task_id="Polygon__Tickers_Load",
+          retries=3,
           doc="Load task.")
     def load_polygon_tickers_tbl(load_date: str) -> None:
         print("Starting task: Polygon__Tickers_Load")
@@ -156,6 +136,9 @@ with DAG(
 
         polygon = PolygonAdapter()
         df = polygon.get_all_stock_tickers(int(load_date))
+        if df.empty:
+            print("Data not found for the specified date.")
+            return
         df["DWH_RECORD_HASH"] = df.apply(lambda r: calculate_md5_hash(r), axis=1)
         df["DWH_LOAD_TS"] = current_utc_timestamp()
         df["DATE_ID"] = int(load_date)
@@ -164,27 +147,24 @@ with DAG(
 
         engine = create_engine(connection_string)
         metadata = MetaData()
-        metadata.reflect(bind=engine, schema=schema_name)
-        candles_table = Table(polygon_tickers_table_name, metadata, schema=schema_name, autoload_with=engine)
+        metadata.reflect(bind=engine)
+        candles_table = Table(polygon_tickers_table_name, metadata, autoload_with=engine)
         data_to_insert = df.to_dict(orient="records")
         with engine.begin() as connection:
-            print(f"Truncating table: {schema_name}.{polygon_tickers_table_name}")
-            connection.execute(f'TRUNCATE TABLE "{schema_name}"."{polygon_tickers_table_name}"')
-            print(f"Inserting data into table: {schema_name}.{polygon_tickers_table_name}")
+            print(f"Truncating table: {polygon_tickers_table_name}")
+            connection.execute(f'TRUNCATE TABLE "{polygon_tickers_table_name}"')
+            print(f"Inserting data into table: {polygon_tickers_table_name}")
             connection.execute(candles_table.insert(), data_to_insert)
 
         print("Finished task: Polygon__Tickers_Load")
         return
 
-
-
     start = start()
-    create_db_source_schema = create_db_source_schema()
     create_polygon_daily_candles_tbl = create_polygon_daily_candles_tbl()
     create_polygon_tickers_tbl = create_polygon_tickers_tbl()
     load_polygon_daily_candles_tbl = load_polygon_daily_candles_tbl(load_date="{{ dag_run.conf.get('LOAD_COB', params.LOAD_COB) }}")
     load_polygon_tickers_tbl = load_polygon_tickers_tbl(load_date="{{ dag_run.conf.get('LOAD_COB', params.LOAD_COB) }}")
 
-    start >> create_db_source_schema >> [create_polygon_daily_candles_tbl, create_polygon_tickers_tbl]
+    start >> [create_polygon_daily_candles_tbl, create_polygon_tickers_tbl]
     create_polygon_daily_candles_tbl >> load_polygon_daily_candles_tbl
     create_polygon_tickers_tbl >> load_polygon_tickers_tbl

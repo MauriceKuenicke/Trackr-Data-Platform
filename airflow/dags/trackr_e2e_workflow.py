@@ -39,7 +39,7 @@ with dag:
             "LOAD_COB": "{{ params.COB_DATE }}",
         },
         wait_for_completion=True,
-        poke_interval=30,
+        poke_interval=5,
         allowed_states=["success"],
         failed_states=["failed"],
     )
@@ -48,7 +48,7 @@ with dag:
         task_id="TRIGGER__dbt_workflow",
         trigger_dag_id="dbt_workflow",
         wait_for_completion=True,
-        poke_interval=30,
+        poke_interval=5,
         allowed_states=["success"],
         failed_states=["failed"],
     )

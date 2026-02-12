@@ -1,11 +1,10 @@
 version: 2
 sources:
-  - name: trackr_source
-    description: "Raw source tables loaded into the 000_source schema from upstream ingestion jobs."
-    schema: "000_source"
+  - name: trackr
+    description: "Raw source tables from upstream ingestion jobs."
     tags: ['source']
     tables:
-      - name: polygon__daily_candles
+      - name: src__polygon__daily_candles
         description: "Raw daily OHLCV candles from Polygon.io."
         tags: ['daily candles', 'polygon']
         columns:
@@ -31,7 +30,7 @@ sources:
             description: "Deterministic hash used for deduplication in staging."
           - name: DWH_LOAD_TS
             description: "Ingestion timestamp from the data warehouse loader."
-      - name: polygon__tickers
+      - name: src__polygon__tickers
         description: "Raw ticker reference data from Polygon.io."
         tags: ['tickers', 'polygon']
         columns:

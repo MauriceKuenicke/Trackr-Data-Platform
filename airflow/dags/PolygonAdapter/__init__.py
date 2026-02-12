@@ -43,6 +43,8 @@ class PolygonAdapter:
         content = response.json()
         candles = content.get("results", None)
         df = pd.DataFrame(candles)
+        if df.empty:
+            return df
         df["DATE_ID"] = df["t"].apply(lambda x: unix_to_date_id(x))
         df = df.rename({"T": "TICKER"}, axis=1)
         df.columns = [x.upper() for x in df.columns]

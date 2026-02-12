@@ -9,13 +9,6 @@ seed-paths: ['seeds/']
 macro-paths: ['macros/']
 docs-paths: ['docs']
 
-quoting:
-  schema: true
-
 models:
   trackr_dbt:
     +materialized: view
-    010_clean:
-      +schema: 010_clean
-    030_access:
-      +schema: 030_access

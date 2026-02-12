@@ -2,24 +2,24 @@ trackr_profile:
   target: dev
   outputs:
     dev:
-      type: postgres
+      type: clickhouse
       host: application-db
+      port: 8123
       user: "{{ env_var('APP_DB_USER') }}"
       password: "{{ env_var('APP_DB_PASSWORD') }}"
-      port: 5432
-      dbname: "{{ env_var('APP_DB_NAME') }}"
-      schema: public
+      schema: "{{ env_var('APP_DB_NAME') }}"
+      secure: false
       threads: 2
 
 local_profile:
   target: local
   outputs:
     local:
-      type: postgres
+      type: clickhouse
       host: localhost
+      port: 8123
       user: "{{ env_var('APP_DB_USER') }}"
       password: "{{ env_var('APP_DB_PASSWORD') }}"
-      port: 5432
-      dbname: "{{ env_var('APP_DB_NAME') }}"
-      schema: public
+      schema: "{{ env_var('APP_DB_NAME') }}"
+      secure: false
       threads: 2

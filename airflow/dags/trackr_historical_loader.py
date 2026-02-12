@@ -81,6 +81,6 @@ with dag:
         task_id="TRIGGER__Trackr_E2E_for_each_COB",
         trigger_dag_id="Trackr_E2E_Workflow",
         wait_for_completion=True,
-        poke_interval=30,
+        poke_interval=5,
         allowed_states=["success", "failed"]
     ).expand(conf=conf_list)
