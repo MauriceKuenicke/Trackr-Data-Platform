@@ -43,6 +43,9 @@ cp .env.template .env
 APP_DB_USER=your_user
 APP_DB_PASSWORD=your_password
 APP_DB_NAME=trackr
+APP_GRAFANA_USER=admin
+APP_GRAFANA_PASSWORD=admin
+POLYGON_API_KEY=your_polygon_api_key
 ```
 
 ### Running the stack
